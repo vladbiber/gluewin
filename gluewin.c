@@ -1,5 +1,6 @@
 #include "common.h"
 #include <dbus/dbus.h>
+#include <langinfo.h>
 
 enum { TH = 32, BW = 1, BTNW = 46, TBH = 48, HDL = 6, MAXMON = 8, RAD = 8, NWS = 9, GAP = 6 };
 enum { DL = 1, DR = 2, DT = 4, DB = 8 };
@@ -914,7 +915,8 @@ static void clock_str(char *t, size_t tn, char *d, size_t dn)
 {
 	time_t now = time(NULL);
 	struct tm *tm = localtime(&now);
-	strftime(t, tn, RO ? "%H:%M" : "%-I:%M %p", tm);
+	/* a regional format without AM/PM (ro_RO) uses the 24-hour clock */
+	strftime(t, tn, RO || !*nl_langinfo(AM_STR) ? "%H:%M" : "%-I:%M %p", tm);
 	strftime(d, dn, RO ? "%d.%m.%Y" : "%-m/%-d/%Y", tm);
 }
 
